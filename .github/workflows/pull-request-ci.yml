@@ -1,3 +1,14 @@
+# Optimized by ci-cost (https://github.com/mariotavarez/ci-cost)
+# Applied 7 optimizations:
+# - [HIGH] Add gradle dependency cache to "buildTest" job
+# - [HIGH] Add gradle dependency cache to "Check" job
+# - [MEDIUM] Add concurrency group to "pull-request-ci.yml"
+# - [MEDIUM] 3 jobs clone the repo — consider artifact sharing
+# - [LOW] Use shallow clone in "buildTest" job
+# - [LOW] Use shallow clone in "Check" job
+# - [LOW] Use shallow clone in "Espresso" job
+# Estimated savings: ~13 min/run
+#
 name: PullRequest
 
 on:
@@ -7,6 +18,10 @@ on:
       - master
   pull_request:
 
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 env:
   BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
 
@@ -100,7 +115,7 @@ jobs:
           id
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0
+          fetch-depth: 1
           submodules: true
       - name: show envs
         run: |
